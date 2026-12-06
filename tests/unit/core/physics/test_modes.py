@@ -850,6 +850,47 @@ class TestTidy3DModeComputationWrapper:
         assert len(modes) == 1
         assert modes[0].neff == 1.6 + 0.2j
 
+    @patch("fdtdx.core.physics.modes._compute_modes")
+    def test_scalar_permeability_is_broadcast_to_cross_section(self, mock_compute_modes):
+        """A scalar permeability must reach the solver as nine arrays of the cross-section shape.
+
+        tidy3d >= 2.13 rejects the (9, 1, 1, 1) array that results from expanding a scalar directly.
+        """
+        mock_compute_modes.return_value = (self.create_mock_eh_data((4, 6), num_modes=1), 1.6, None)
+
+        tidy3d_mode_computation_wrapper(
+            frequency=2e14,
+            permittivity_cross_section=np.ones((3, 4, 6)),
+            coords=[np.linspace(0, 1, 5), np.linspace(0, 1, 7)],
+            direction="+",
+            permeability_cross_section=2.0,
+            num_modes=1,
+        )
+
+        mu_cross = np.asarray(mock_compute_modes.call_args.kwargs["mu_cross"])
+        assert mu_cross.shape == (9, 4, 6)
+        expected_diagonal = np.array([2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0])
+        np.testing.assert_allclose(mu_cross, expected_diagonal[:, None, None] * np.ones((9, 4, 6)))
+
+    def test_scalar_permeability_with_tidy3d_mode_solver(self):
+        """The real tidy3d solver gives the same mode for a scalar permeability, an array and none."""
+        n1, n2 = 20, 16
+        coords = [np.linspace(-1.0, 1.0, n1 + 1), np.linspace(-1.0, 1.0, n2 + 1)]  # micrometers
+        eps = np.full((n1, n2), 1.44**2)
+        eps[6:14, 5:11] = 3.476**2
+        kwargs = dict(
+            frequency=299792458 / 1.55e-6,
+            permittivity_cross_section=np.stack([eps] * 3),
+            coords=coords,
+            direction="+",
+            num_modes=2,
+        )
+
+        reference = tidy3d_mode_computation_wrapper(**kwargs)[0]
+        for permeability in (1.0, np.ones((3, n1, n2))):
+            mode = tidy3d_mode_computation_wrapper(**kwargs, permeability_cross_section=permeability)[0]
+            assert mode.neff == pytest.approx(reference.neff, rel=1e-6)
+
 
 class TestComputeModeBendPassthrough:
     """Tests that bend args are correctly converted and passed to tidy3d_mode_computation_wrapper."""
