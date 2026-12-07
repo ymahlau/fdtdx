@@ -891,6 +891,33 @@ def test_calculate_time_offset_yee_4d_permeability():
         )
 
 
+@pytest.mark.parametrize("anisotropic_axis", [1, 2])
+def test_calculate_time_offset_yee_diagonal_anisotropic_permeability_raises(anisotropic_axis):
+    """A diagonal permeability that differs in any single component must be rejected.
+
+    Regression test: the check previously compared permittivity components
+    instead of permeability components for the second pair, so a material with
+    mu_x == mu_y != mu_z was silently accepted.
+    """
+    center = jnp.array([2.0, 2.0])
+    wave_vector = jnp.array([0.0, 0.0, 1.0])
+    shape = (4, 4, 1)
+    inv_permittivities = jnp.ones((3, *shape)) / 2.0
+    inv_permeabilities = jnp.ones((3, *shape)).at[anisotropic_axis].set(0.5)
+
+    with pytest.raises(NotImplementedError):
+        calculate_time_offset_yee(
+            center=center,
+            wave_vector=wave_vector,
+            inv_permittivities=inv_permittivities,
+            inv_permeabilities=inv_permeabilities,
+            resolution=5e-8,
+            time_step_duration=1e-17,
+            e_polarization=jnp.array([1.0, 0.0, 0.0]),
+            h_polarization=jnp.array([0.0, 1.0, 0.0]),
+        )
+
+
 def test_calculate_time_offset_yee_uses_coordinate_edges():
     """Explicit rectilinear coordinates produce physical travel offsets."""
     center = jnp.asarray([0.0, 0.0])

@@ -841,7 +841,7 @@ def calculate_time_offset_yee(
                 is_diagonal_isotropic = (
                     (inv_permeabilities.shape[0] == 3)
                     & jnp.allclose(inv_permeabilities[0], inv_permeabilities[1])
-                    & jnp.allclose(inv_permittivities[1], inv_permittivities[2])
+                    & jnp.allclose(inv_permeabilities[1], inv_permeabilities[2])
                 )
 
                 # Check if full tensor isotropic (shape[0] == 9)
