@@ -656,6 +656,14 @@ def tidy3d_mode_computation_wrapper(
     mu_cross = None
     if permeability_cross_section is not None:
         permeability_cross_section = jnp.asarray(permeability_cross_section)
+        if permeability_cross_section.ndim == 0:
+            # A scalar (e.g. mu = 1 for non-magnetic materials) is expanded to the shape of the cross-section.
+            # Otherwise expand_to_3x3 returns a (3, 3, 1, 1, 1) array and tidy3d >= 2.13 rejects the nine
+            # (1, 1, 1) arrays below, since it only accepts a 2D array or nine arrays of the cross-section shape.
+            permeability_cross_section = jnp.broadcast_to(
+                permeability_cross_section,
+                (1, *permittivity_cross_section.shape[1:]),
+            )
         permeability_cross_section = expand_to_3x3(permeability_cross_section)
         permeability_cross_section = permeability_cross_section.reshape(9, *permeability_cross_section.shape[2:])
 
