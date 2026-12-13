@@ -11,6 +11,12 @@
 [![Continuous integration](https://github.com/ymahlau/fdtdx/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/ymahlau/fdtdx/actions/workflows/main.yml/badge.svg?branch=main)
 [![status](https://joss.theoj.org/papers/d0844d2ee5a573165bcc61fb51f575ae/status.svg)](https://joss.theoj.org/papers/d0844d2ee5a573165bcc61fb51f575ae)
 
+<div align="center">
+  <a href="https://lemma.axiomatic.ai/en/lemma?prompt=Open+the+FDTDX+photonic+waveguide+bend+optimizer+example+%28adjoint+shape+optimization+with+a+minimum+radius+of+curvature%29+as+an+interactive+marimo+notebook%2C+so+I+can+run+it+and+change+the+bend+geometry+and+minimum+radius.&mode=act">
+    <img src="docs/source/_static/try-fdtdx-in-lemma.svg" alt="Try FDTDX in Lemma" height="96">
+  </a>
+</div>
+
 # FDTDX: Electromagnetic Simulations in JAX
 
 FDTDX is an efficient open-source Python package for the simulation and design of three-dimensional photonic nanostructures using the Finite-Difference Time-Domain (FDTD) method. Built on JAX, it provides native GPU support and automatic differentiation capabilities, making it ideal for large-scale design tasks.
